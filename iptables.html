@@ -1,0 +1,33 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>NetLab · iptables</title><style>body{background:#edf4fa;color:#12304b;font:18px/1.5 system-ui;margin:5vh auto;padding:16px;max-width:720px}main{background:white;border-radius:20px;padding:5%}button{display:block;width:100%;text-align:left;padding:14px;background:#eff5fa;color:inherit;font:inherit;border:2px solid transparent;border-radius:12px;margin:9px 0;cursor:pointer}button:enabled:hover{border-color:teal}b,summary{color:teal}progress{width:100%;accent-color:teal}details{margin:18px 0}</style><b>NETLAB　 /　СЕТИ　 /　05</b><details><summary>Пройденные модули и темы</summary>Python · файлы, сокеты, HTTP, планировщики, логи<br>Linux · ядро, LSM, systemd, APT, cron, auditd<br>Виртуализация · VirtualBox, Docker, Compose, Nginx и PHP-FPM<br>Сети · IP, MAC, /24, NAT, TCP и UDP, SSH, iptables и UFW</details><main></main><script>
+const data=`Кто фильтрует пакеты в ядре Linux?|Netfilter|SSH|APT|DHCP|iptables настраивает правила подсистемы Netfilter.
+Пакет адресован самой Ubuntu. Какая цепочка?|INPUT|OUTPUT|FORWARD|ACCEPT|Получатель — локальная машина.
+Процесс на Ubuntu отправляет пакет. Какая цепочка?|OUTPUT|INPUT|FORWARD|DROP|Пакет создан локально.
+Ubuntu маршрутизирует чужой пакет. Какая цепочка?|FORWARD|OUTPUT|INPUT|ACCEPT|Оба конечных узла находятся за пределами маршрутизатора.
+Что молча отбрасывает пакет?|DROP|ACCEPT|INPUT|LOG|DROP завершает обработку без ответа отправителю.
+Как добавить правило в конец INPUT?|-A INPUT|-P INPUT DROP|-L INPUT|-F INPUT|A означает append. F очищает правила цепочки.
+Как указать протокол TCP?|-p tcp|-P tcp|-s tcp|-j tcp|Маленькая p означает protocol.
+Как задать политику по умолчанию?|-P INPUT DROP|-A INPUT -j DROP|-p INPUT DROP|-L INPUT|Политика применяется в конце встроенной цепочки. Явное правило DROP сработает на своей позиции.
+Как выбрать IP отправителя?|-s|-d|-i|-o|Source — адрес источника.
+Как выбрать IP получателя?|-d|-s|--dport|-o|Destination — адрес назначения. Для порта есть отдельная опция.
+Как выбрать входной интерфейс eth0?|-i eth0|-o eth0|-s eth0|-p eth0|i означает in-interface. Для выхода используют -o.
+Как разрешить локальный loopback в INPUT?|-i lo -j ACCEPT|-o lo -j ACCEPT|-p lo -j ACCEPT|-i eth0 -j ACCEPT|lo — интерфейс для связи машины с самой собой.
+Как показать правила с числами и счётчиками?|-L -v -n|-F -v -n|-P INPUT DROP|-A INPUT -j ACCEPT|L выводит список, v добавляет подробности, n отключает преобразование адресов и портов в имена.
+Как выбрать обычный IPv4 ping из предложенных вариантов?|-p icmp|-p tcp --dport 7|-p udp --sport 7|-p icmp --dport 80|ICMP не имеет портов. Этот вариант охватывает и другие типы ICMP.
+Какие порты в уроке соответствуют HTTP и HTTPS поверх TCP?|80 и 443|22 и 80|443 и 2222|53 и 22|В этой конфигурации SSH перенесён на 2222.
+Как подключиться к SSH-серверу на порту 2222?|ssh -p 2222 user@host|ssh -P 2222 user@host|ssh --dport 2222 user@host|ssh -p tcp user@host|У ssh опция -p задаёт удалённый порт. У iptables она выбирает протокол.
+Kali:51000 → Ubuntu:2222. Что выбрать в INPUT Ubuntu для SSH?|-p tcp --dport 2222|-p tcp --sport 2222|-p udp --dport 2222|-p tcp --dport 51000|На сервер приходит TCP-пакет с портом назначения 2222.
+Ubuntu:2222 → Kali:51000. Как выделить порт службы в OUTPUT Ubuntu?|--sport 2222|--dport 2222|--sport 51000|--dport 22|В ответе служба стала источником.
+Kali сама подключается к Ubuntu. Где на Kali проверять первый пакет?|OUTPUT --dport 2222|INPUT --dport 2222|OUTPUT --sport 2222|FORWARD --dport 2222|Пакет создан на Kali и направлен к службе Ubuntu.
+Зачем нужен -m conntrack?|Проверять состояние соединения|Указывать порт|Сохранять правила|Запускать SSH|Модуль позволяет использовать --ctstate.
+Ответ сайта на запрос Ubuntu приходит в INPUT. Какое состояние обычно подходит?|ESTABLISHED|NEW|INVALID|DROP|Система отслеживания уже видит обмен в обе стороны.
+Что означает RELATED?|Отдельный трафик, связанный с известным соединением|Любой новый SSH|Любой пакет из той же подсети|Все ответы DNS|Например, ICMP-сообщение об ошибке для известного потока.
+Сначала безусловный DROP в INPUT, ниже разрешение SSH. Что произойдёт с первым SYN?|Будет отброшен|Будет принят|Решит политика цепочки|Пройдёт через FORWARD|До разрешающего правила проверка не дойдёт.
+Что проверить перед ограничением INPUT при работе по SSH?|Второй вход на разрешённый порт и доступ к консоли|Только ping|Только наличие OUTPUT ACCEPT|Только смену порта|Новая сессия проверяет и службу, и путь к ней. Консоль нужна для восстановления.
+Почему после ACCEPT на 443 сайт может не открыться?|На 443 нет слушающего процесса|ACCEPT запускает Nginx|443 служит только SSH|Нужен --sport 443 в INPUT|Разрешение пакета само по себе не запускает веб-сервер.
+Как сохранить проверенные правила с установленным netfilter-persistent?|sudo netfilter-persistent save|sudo iptables -L|sudo iptables -F|sudo systemctl restart ssh|Сохранённые правила можно восстановить при загрузке.
+Как в UFW разрешить TCP-порт SSH из урока до включения UFW?|sudo ufw allow 2222/tcp|sudo ufw allow 22/tcp|sudo ufw deny 2222/tcp|sudo ufw allow 2222/udp|Правило должно соответствовать реальному порту и протоколу службы.`.split('\n').map(s=>s.split('|'))
+let box=document.querySelector('main'),list=data,i=0,bad=[]
+function show(){if(i===list.length){box.innerHTML='<h2>Верно '+(i-bad.length)+' из '+i+'</h2><button>'+(bad.length?'Повторить ошибки':'Пройти заново')+'</button>';box.lastChild.onclick=()=>{list=bad.length?bad:data;bad=[];i=0;show()};return}
+let row=list[i];box.innerHTML='<b>Вопрос '+(i+1)+' из '+list.length+'</b><progress value='+i+' max='+list.length+'></progress><h2>'+row[0]+'</h2>'
+let a=row.slice(1,5);for(let j=3;j;j--){let k=Math.floor(Math.random()*(j+1));[a[k],a[j]]=[a[j],a[k]]}
+a.forEach(s=>{let b=document.createElement('button');b.textContent=s;box.append(b);b.onclick=()=>{let ok=s===row[1];if(!ok){bad.push(row);b.style.background='#ffdedc'}box.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.textContent===row[1])x.style.background='#b8f4dc'});box.insertAdjacentHTML('beforeend','<p>'+(ok?'Верно. ':'Ошибка. ')+row[5]+'</p><button>Далее →</button>');box.lastChild.onclick=()=>{i++;show();scrollTo(0,0)}}})}show()</script></html>
