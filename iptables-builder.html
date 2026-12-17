@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetLab · Конструктор iptables</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px 16px 45px;max-width:860px;background:#eff4f6;color:#172e42;font:17px/1.48 system-ui,sans-serif}
+header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{color:#08685e;font-weight:750}small,footer{font-size:14px;color:#516779;font-weight:500}h1{font-size:clamp(23px,4vw,32px);line-height:1.2;margin:13px 0}
+.track{display:flex;gap:4px;margin:12px 0 18px}.track i{height:7px;flex:1;background:#cfdee3;border-radius:4px}.track .now{background:#166abb}.track .done{background:#068372}.track .miss{background:#d88b26}
+article,section{background:white;border:1px solid #dce5eb;border-radius:18px;padding:clamp(15px,3vw,26px);margin-bottom:13px}
+p{margin:9px 0}.why{border-left:3px solid #18917d;padding-left:13px;color:#365566;font-size:16px;margin:14px 0 0}
+code,strong{font:600 19px/1.6 ui-monospace,monospace}code{display:block;background:#112c40;color:#aff2dc;padding:15px;border-radius:12px;margin:10px 0 18px;overflow-wrap:anywhere}code em{color:white;border-bottom:2px solid #8ad2ee;font-style:normal}
+button{cursor:pointer;background:#f0f5f8;border:1px solid #d5e0e6;border-radius:11px;padding:11px 15px;min-height:46px;color:#143953;font:600 16px system-ui}button:hover:enabled,button:focus-visible{outline:2px solid #148476}button:disabled{opacity:.52;cursor:default}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:9px;margin:12px 0}
+.opts button{background:white;text-align:left}.opts .chosen{background:#d9f6ec;border-color:#087568}.opts small{display:block;margin-top:3px}
+.go{background:#087567;color:white;border:0}aside{padding:13px;border-radius:10px;background:#e4f2ff;margin:12px 0}.err{background:#fff0d9;color:#803d0b}.ok{background:#dcf7ec;color:#095549}footer{text-align:center}nav{justify-content:flex-start}nav .go{margin-left:auto}ol{padding-left:22px}li{margin:8px 0} @media(max-width:550px){body{padding:12px 9px}.opts{grid-template-columns:1fr 1fr}.opts button{padding:9px}nav button{flex:1;padding:9px;font-size:14px}nav .go{flex-basis:100%}code{font-size:16px}}
+</style>
+<header>NETLAB　/　iptables <small>Практика · Урок 5</small></header>
+<h1>Конструктор команд</h1>
+<main></main><footer>Учебная симуляция · Команды не выполняются</footer>
+<script>
+const tasks=[
+['Входящие пакеты','Ты настраиваешь Ubuntu Server. Установи политику по умолчанию, которая молча отбрасывает пакеты, адресованные серверу, если ни одно правило не приняло решения.','Администратор заранее разрешил SSH и веб-сервисы. Теперь остальные входящие обращения по умолчанию будут блокироваться.','-P INPUT DROP'],
+['Исходящий трафик','Ubuntu Server сам отправляет пакеты. Установи политику, которая по умолчанию разрешает их отправку.','Сервер сможет отправлять запросы за обновлениями. Для получения ответов также нужны подходящие входящие правила.','-P OUTPUT ACCEPT'],
+['Транзит','Компьютер отправляет пакет другому устройству через Ubuntu. На Ubuntu установи политику, которая по умолчанию молча отбрасывает такие пакеты.','Обычный веб-сервер не должен пересылать чужой трафик между сетями. Эта политика ограничивает такую пересылку.','-P FORWARD DROP'],
+['Связь внутри Ubuntu','Две программы на Ubuntu общаются через 127.0.0.1. Добавь правило, разрешающее приём пакетов через интерфейс lo.','Локальные службы смогут принимать запросы друг от друга даже при запрете входящего трафика по умолчанию.','-A INPUT -i lo -j ACCEPT'],
+['Блокировка входящих пакетов','На учебной Ubuntu добавь в конец цепочки правило, которое молча отбрасывает все оставшиеся пакеты, направленные самой Ubuntu. Политику не меняй.','В конце списка администратор может явно отбрасывать всё, что не разрешили выше. Более поздние правила в этой цепочке для этих пакетов уже не сработают.','-A INPUT -j DROP'],
+['Пакеты от сервера','В изолированной учебной сети Ubuntu сама отправляет пакеты. Добавь в конец цепочки правило, разрешающее все оставшиеся исходящие пакеты. Политику не меняй.','В лаборатории так проверяют, мешает ли отправке пакетов запрет по умолчанию. Такое широкое разрешение подходит только для условий этой задачи.','-A OUTPUT -j ACCEPT'],
+['Диагностика сети','Kali отправляет ping на Ubuntu. На Ubuntu добавь правило, разрешающее принимать весь ICMP-трафик.','При проверке связи сервер сможет получить запрос ping. Правило охватывает и другие сообщения ICMP. Для ответа нужна разрешённая отправка.','-A INPUT -p icmp -j ACCEPT'],
+['Запросы по UDP','Программа на Ubuntu отправляет UDP-пакеты. На Ubuntu добавь правило, разрешающее исходящий трафик этого протокола без ограничений по адресам и портам.','Так можно проверить отправку UDP в лаборатории. Например, через UDP часто отправляют запросы к DNS-серверу.','-A OUTPUT -p udp -j ACCEPT'],
+['Входящий TCP','В лаборатории Kali отправляет TCP-пакеты на Ubuntu. На Ubuntu добавь правило, которое молча отбрасывает весь входящий TCP независимо от порта и отправителя.','Так можно изолировать TCP при проверке других протоколов. Под такое правило попадёт и SSH, если его не разрешили выше.','-A INPUT -p tcp -j DROP'],
+['Адрес отправителя','Узел 10.10.10.10 посылает пакеты на Ubuntu. На Ubuntu добавь правило, которое молча отбрасывает входящие пакеты от этого узла.','Если тестовый компьютер постоянно обращается к серверу, можно остановить его трафик, сохранив доступ для остальных.','-A INPUT -s 10.10.10.10 -j DROP'],
+['Адрес получателя','Ubuntu отправляет пакеты узлу 10.10.10.10. На Ubuntu добавь правило, которое молча блокирует отправку на этот IP по любому протоколу.','При обслуживании тестовой машины администратор может временно прекратить обращения к ней с сервера.','-A OUTPUT -d 10.10.10.10 -j DROP'],
+['Запросы к DNS-серверу','Ubuntu отправляет UDP-пакеты серверу 8.8.8.8. На Ubuntu добавь правило, разрешающее исходящий UDP на этот адрес без ограничения порта.','Это разрешит в том числе DNS-запросы к выбранному серверу. Другие UDP-пакеты к нему тоже подходят под правило.','-A OUTPUT -p udp -d 8.8.8.8 -j ACCEPT'],
+['Доступ по SSH','Kali подключается со временного порта 51000 к SSH-серверу Ubuntu на порту 2222. На Ubuntu добавь правило, разрешающее входящие подключения TCP к этому порту службы с любых клиентских портов.','Администратор сможет подключаться повторно, даже если Kali выберет другой временный порт. SSH должен слушать порт 2222.','-A INPUT -p tcp --dport 2222 -j ACCEPT'],
+['Веб-сервер HTTP','Браузер на Kali обращается к сайту на Ubuntu. На Ubuntu добавь правило, разрешающее входящие TCP-подключения к стандартному порту HTTP.','Клиенты смогут обращаться к веб-серверу на порту 80, если служба запущена и принимает подключения.','-A INPUT -p tcp --dport 80 -j ACCEPT'],
+['Ответ от HTTPS-сервера','На Ubuntu работает сайт HTTPS на TCP-порту 443. Ubuntu отправляет ответ браузеру Kali на его временный порт 51000. На Ubuntu разреши исходящие TCP-пакеты с порта веб-сервера на любые клиентские порты.','В журнале ответов сервера порт 443 будет у отправителя. Это правило выбирает пакеты по порту и само по себе не проверяет состояние соединения.','-A OUTPUT -p tcp --sport 443 -j ACCEPT']
+]
+const groups=[
+['Операция',{'-P':'Policy · задать политику','-A':'Append · добавить правило'}],
+['Цепочка',{INPUT:'Входящие на машину',OUTPUT:'Исходящие с машины',FORWARD:'Транзит через машину'}],
+['Флаг условия или действия',{'-p':'Protocol · протокол','-i':'In · входной интерфейс','-s':'Source · IP отправителя','-d':'Destination · IP получателя','-j':'Jump · выбрать действие'}],
+['Протокол',{tcp:'TCP',udp:'UDP',icmp:'ICMP'}],
+['Интерфейс',{lo:'Loopback · локальный',eth0:'Ethernet · сетевой'}],
+['IP-адрес',{'8.8.8.8':'DNS-сервер','10.10.10.10':'Тестовый узел','127.0.0.1':'Локальный адрес'}],
+['Флаг порта',{'--sport':'Source port · порт отправителя','--dport':'Destination port · порт получателя'}],
+['Номер порта',{'80':'HTTP','443':'HTTPS','2222':'SSH в этой задаче','51000':'Порт клиента'}],
+['Решение',{ACCEPT:'Пропустить',DROP:'Молча отбросить'}]]
+const main=document.querySelector('main'),all=tasks.map((_,i)=>i)
+let queue,pos,k,tries,choice,msg,hint,finished,results,review
+function start(ids=all){queue=ids;pos=0;results=[];review=ids!==all;reset()}
+function reset(){k=tries=hint=0;choice=msg='';finished=false;draw()}
+function tokens(){return tasks[queue[pos]][3].split(' ')}
+function group(x){return groups.find(g=>Object.prototype.hasOwnProperty.call(g[1],x))}
+function options(x){return x==='-j'?groups[2]:group(x)}
+function explain(x){return group(x)[1][x]}
+function tip(x){return ({'-P':'Нужно изменить решение по умолчанию.','-A':'Добавь отдельное правило в конец цепочки.',INPUT:'Получатель пакета — сама Ubuntu.',OUTPUT:'Пакет создаёт программа на Ubuntu.',FORWARD:'Ubuntu пересылает чужой пакет.','-p':'Сначала укажи тип сетевого протокола.','-j':'Условия уже собраны. Перейди к действию.','-i':'Нужен интерфейс, через который пришёл пакет.','-s':'Выбери IP того, кто отправил пакет.','-d':'Выбери IP получателя.','--sport':'В этом пакете служба отправляет ответ.','--dport':'Пакет идёт к службе на сервере.',ACCEPT:'Этот трафик нужно пропустить.',DROP:'Пакет нужно отбросить без ответа.'})[x]||'Вспомни условие задачи. Нужен вариант «'+explain(x)+'».'}
+function choose(x){choice=x;msg='';draw()}
+function check(){
+ if(!choice||finished)return
+ const a=tokens(),x=a[k]
+ if(choice===x){k++;msg='';hint=0;finished=k===a.length}
+ else{tries++;msg='Ты выбрал '+choice+' ('+explain(choice)+'). '+tip(x);finished=tries===3}
+ choice=''
+ if(finished)results.push(tries)
+ draw()
+}
+function clearStep(n){k=n;msg=choice='';hint=0;draw()}
+function next(){pos++;if(pos===queue.length)summary();else reset();window.scrollTo(0,0)}
+function summary(){
+ const wrong=queue.filter((id,i)=>results[i]>0)
+ main.innerHTML='<article><b>Результаты · '+queue.length+' заданий</b><h2>С первой попытки — '+results.filter(x=>!x).length+' из '+queue.length+'</h2><p>Решено самостоятельно — '+results.filter(x=>x<3).length+'. Разобрано по образцу — '+results.filter(x=>x===3).length+'.</p><ol>'+queue.map((id,i)=>'<li>'+tasks[id][0]+' · '+['без ошибок','1 ошибка','2 ошибки','по образцу'][results[i]]+'</li>').join('')+'</ol><nav><button onclick="start()">Пройти заново</button>'+(wrong.length?'<button class="go" id="repeat">Повторить ошибки ('+wrong.length+')</button>':'')+'</nav></article>'
+ if(wrong.length)document.getElementById('repeat').onclick=()=>{start(wrong);window.scrollTo(0,0)}
+}
+function draw(){
+ const id=queue[pos],t=tasks[id],a=tokens(),x=a[k],g=x&&options(x)
+ main.innerHTML='<div class="line"><b>'+(review?'Повторение':'Задача')+' '+(pos+1)+' из '+queue.length+'</b><small>Без ошибок · '+results.filter(r=>!r).length+'</small></div><div class="track">'+queue.map((_,i)=>'<i class="'+(i===pos?'now':i<pos?results[i]?'miss':'done':'')+'"></i>').join('')+'</div><article><b>'+t[0]+'</b><p>'+t[1]+'</p><div class="why"><b>Зачем это нужно</b><br>'+t[2]+'</div></article><section><div class="line"><b>'+(finished?(tries===3?'Разбор команды':'Команда собрана'):'Шаг '+(k+1)+' из '+a.length+' · '+g[0])+'</b><small>Ошибки · '+tries+' из 3</small></div><code>sudo iptables '+a.slice(0,finished?a.length:k).join(' ')+(finished?'':' <em>'+(choice||'___')+'</em>')+'</code>'+
+ (finished?'<aside role="status" class="'+(tries===3?'err':'ok')+'">'+(tries===3?msg+' Выше показана готовая команда.':'Верно! '+(a[0]==='-P'?'Политика сработает, если пакет дойдёт до конца цепочки.':'Правило добавлено в конец цепочки в учебном примере.'))+'</aside>'+a.map(z=>'<div><strong>'+z+'</strong> · '+explain(z)+'</div>').join('')+'<nav><button class="go" onclick="next()">'+(pos+1===queue.length?'Результаты':'Следующее задание →')+'</button></nav>':
+ '<small>Выбери элемент и проверь шаг. Начало команды уже готово.</small><div class="opts">'+Object.entries(g[1]).map(([v,d])=>'<button aria-pressed="'+(choice===v)+'" class="'+(choice===v?'chosen':'')+'" onclick="choose(\''+v+'\')"><strong>'+v+'</strong><small>'+d+'</small></button>').join('')+'</div>'+(msg?'<aside class="err" role="alert">'+msg+' Попробуй ещё раз.</aside>':'')+(hint?'<aside role="status">'+tip(x)+(hint===2?' Выбери <b>'+x+'</b>.':'')+'</aside>':'')+'<nav><button onclick="clearStep(choice?k:k-1)" '+(!choice&&!k?'disabled':'')+'>↶ Назад</button><button onclick="clearStep(0)">Очистить</button><button onclick="hint=Math.min(2,hint+1);draw()">'+(hint?'Показать ответ':'Подсказка')+'</button><button class="go" onclick="check()" '+(!choice?'disabled':'')+'>Проверить шаг</button></nav>')+'</section>'
+}
+start()
+</script></html>
