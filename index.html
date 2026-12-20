@@ -133,15 +133,16 @@ footer{color:var(--footer);font-size:13px;border-top:1px solid var(--rule);paddi
 @media(max-width:385px){.card h2{font-size:19px}.art{width:31%}.card{padding:16px}.card p{width:71%}.panel{padding:14px}}
 header nav{margin-left:auto}
 #theme-switch{
-  --offset:40px;
+  --track-width:55px;--track-height:26px;
+  --offset:calc(var(--track-width) - var(--track-height));
   position:relative;flex:none;width:84px;height:44px;margin-left:20px;
-  border:0;border-radius:24px;padding:0;background:transparent;
+  border:0;border-radius:6px;padding:0;background:transparent;
   touch-action:pan-y;user-select:none;-webkit-tap-highlight-color:transparent;
 }
 [data-theme="light"] #theme-switch{--offset:0px}
 #theme-switch *{pointer-events:none}
 .sky{
-  display:block;position:absolute;inset:2px 0;border-radius:20px;overflow:hidden;
+  display:block;position:absolute;inset:0;margin:auto;width:var(--track-width);height:var(--track-height);border-radius:20px;overflow:hidden;
   background:#1b3058;box-shadow:inset 0 0 0 1px #8fbbff55,inset 0 3px 8px #08183233;
 }
 [data-theme="light"] .sky{background:#75c6fa;box-shadow:inset 0 0 0 1px #347eb544,inset 0 2px 6px #357abc30}
@@ -150,11 +151,11 @@ header nav{margin-left:auto}
 .clouds,[data-theme="light"] .stars{opacity:0;transform:translateY(12px)}
 [data-theme="light"] .clouds{opacity:1;transform:translateY(0)}
 .orb{
-  position:absolute;top:4px;left:4px;width:32px;height:32px;border-radius:50%;
-  background:#e9f2ff;box-shadow:0 2px 4px #0e234050,0 0 0 5px #fff2,0 0 0 11px #fff1;
+  position:absolute;top:2.5px;left:2.5px;width:21px;height:21px;border-radius:50%;
+  background:#e9f2ff;box-shadow:0 2px 4px #0e234050,0 0 0 3px #fff2,0 0 0 7px #fff1;
   transform:translateX(var(--drag,var(--offset)));
 }
-[data-theme="light"] .orb{background:#ffcf47;box-shadow:0 2px 4px #0e234038,0 0 0 5px #fffa,0 0 0 11px #fff3}
+[data-theme="light"] .orb{background:#ffcf47;box-shadow:0 2px 4px #0e234038,0 0 0 3px #fffa,0 0 0 7px #fff3}
 [data-theme="light"] .orb svg{opacity:0;transform:rotate(-90deg) scale(.6)}
 @media(prefers-reduced-motion:no-preference){
   #theme-switch:not(.dragging) .orb{transition:transform .38s cubic-bezier(.22,1,.36,1),background-color .25s,box-shadow .3s}
@@ -333,7 +334,9 @@ let skipClick = false;
 themeSwitch.addEventListener('pointerdown', event => {
   if (!event.isPrimary || event.button !== 0) return;
   skipClick = false;
-  drag = {id:event.pointerId, x:event.clientX, start:document.documentElement.dataset.theme === 'dark' ? 40 : 0};
+  const track = themeSwitch.querySelector('.sky');
+  const travel = track.clientWidth - track.clientHeight;
+  drag = {id:event.pointerId, x:event.clientX, travel, start:document.documentElement.dataset.theme === 'dark' ? travel : 0};
   themeSwitch.setPointerCapture(event.pointerId);
 });
 themeSwitch.addEventListener('pointermove', event => {
@@ -342,12 +345,12 @@ themeSwitch.addEventListener('pointermove', event => {
   if (!skipClick && Math.abs(dx) < 5) return;
   skipClick = true;
   themeSwitch.classList.add('dragging');
-  themeSwitch.style.setProperty('--drag', Math.max(0, Math.min(40, drag.start + dx)) + 'px');
+  themeSwitch.style.setProperty('--drag', Math.max(0, Math.min(drag.travel, drag.start + dx)) + 'px');
 });
 function finishDrag(event) {
   if (drag?.id !== event.pointerId) return;
   if (skipClick && event.type === 'pointerup') {
-    selectTheme(drag.start + event.clientX - drag.x >= 20 ? 'dark' : 'light');
+    selectTheme(drag.start + event.clientX - drag.x >= drag.travel / 2 ? 'dark' : 'light');
   }
   drag = null;
   themeSwitch.classList.remove('dragging');
