@@ -7,18 +7,11 @@
 <script>
 // Apply the preference before the first paint, even on a direct quiz link.
 const themeKey = 'cybertest-theme';
-const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
-let themeMode = 'system';
 function applyTheme(mode) {
-  themeMode = mode === 'dark' || mode === 'light' ? mode : 'system';
-  document.documentElement.dataset.theme = themeMode === 'system'
-    ? (systemDark.matches ? 'dark' : 'light') : themeMode;
+  document.documentElement.dataset.theme = mode === 'light' ? 'light' : 'dark';
 }
 try { applyTheme(localStorage.getItem(themeKey)); }
-catch { applyTheme('system'); }
-systemDark.addEventListener('change', () => {
-  if (themeMode === 'system') applyTheme('system');
-});
+catch { applyTheme('dark'); }
 </script>
 <style>
 :root{
@@ -30,7 +23,7 @@ systemDark.addEventListener('change', () => {
   --rule:#202c3c;--button-line:#34455d;--button-bg:#192638;--letter:#101a29;
   --button-hover:#20324c;--disabled:#c4cfe0;--correct-line:#3eac89;--correct-bg:#13312f;
   --wrong-line:#d67380;--wrong-bg:#351f2c;--primary-text:#0a1830;--primary-bg:#92baff;
-  --primary-hover:#a9cbff;--score:#edf3ff;--selected:#203654;--selected-line:#35537c;
+  --primary-hover:#a9cbff;--score:#edf3ff;
   --basics:#84b6ff;--protocols:#71dfd3;--osi:#b59aff;--security:#ffb277;
   --tile:#172337;--layer:#1e243e;--shield:#18202c;--gradient:#172437;
 }
@@ -43,7 +36,7 @@ systemDark.addEventListener('change', () => {
   --rule:#d8e1ee;--button-line:#cbd7e6;--button-bg:#f7f9fd;--letter:#e6edf7;
   --button-hover:#eaf2ff;--disabled:#465a76;--correct-line:#379673;--correct-bg:#e6f8ef;
   --wrong-line:#d86175;--wrong-bg:#fff0f2;--primary-text:#ffffff;--primary-bg:#235cc2;
-  --primary-hover:#17499f;--score:#233854;--selected:#e5efff;--selected-line:#b8d3fa;
+  --primary-hover:#17499f;--score:#233854;
   --basics:#245ec0;--protocols:#007166;--osi:#6740bf;--security:#994609;
   --tile:#e3edfc;--layer:#e8dfff;--shield:#fff8ec;--gradient:#ffffff;
 }
@@ -139,36 +132,53 @@ footer{color:var(--footer);font-size:13px;border-top:1px solid var(--rule);paddi
 }
 @media(max-width:385px){.card h2{font-size:19px}.art{width:31%}.card{padding:16px}.card p{width:71%}.panel{padding:14px}}
 header nav{margin-left:auto}
-.themes{display:flex;gap:2px;border:1px solid var(--line);border-radius:13px;background:var(--bg);padding:3px;margin-left:20px}
-.themes label{position:relative}
-.themes input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.themes span{display:flex;align-items:center;justify-content:center;gap:7px;height:36px;border-radius:9px;color:var(--muted);font-size:13px;font-weight:600;padding:0 12px}
-.themes svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.themes input:hover + span{background:var(--panel);color:var(--ink)}
-.themes input:checked + span{color:var(--blue);background:var(--selected);box-shadow:0 1px 3px #001c4414,inset 0 0 0 1px var(--selected-line)}
-.themes input:focus-visible + span{outline:2px solid var(--focus);outline-offset:1px}
-@media(max-width:1020px){
- .themes span{font-size:0;gap:0;width:41px;padding:0}
+#theme-switch{
+  --offset:40px;
+  position:relative;flex:none;width:84px;height:44px;margin-left:20px;
+  border:0;border-radius:24px;padding:0;background:transparent;
+  touch-action:pan-y;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+[data-theme="light"] #theme-switch{--offset:0px}
+#theme-switch *{pointer-events:none}
+.sky{
+  display:block;position:absolute;inset:2px 0;border-radius:20px;overflow:hidden;
+  background:#1b3058;box-shadow:inset 0 0 0 1px #8fbbff55,inset 0 3px 8px #08183233;
+}
+[data-theme="light"] .sky{background:#75c6fa;box-shadow:inset 0 0 0 1px #347eb544,inset 0 2px 6px #357abc30}
+#theme-switch:hover .sky{outline:2px solid var(--blue);outline-offset:2px}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.clouds,[data-theme="light"] .stars{opacity:0;transform:translateY(12px)}
+[data-theme="light"] .clouds{opacity:1;transform:translateY(0)}
+.orb{
+  position:absolute;top:4px;left:4px;width:32px;height:32px;border-radius:50%;
+  background:#e9f2ff;box-shadow:0 2px 4px #0e234050,0 0 0 5px #fff2,0 0 0 11px #fff1;
+  transform:translateX(var(--drag,var(--offset)));
+}
+[data-theme="light"] .orb{background:#ffcf47;box-shadow:0 2px 4px #0e234038,0 0 0 5px #fffa,0 0 0 11px #fff3}
+[data-theme="light"] .orb svg{opacity:0;transform:rotate(-90deg) scale(.6)}
+@media(prefers-reduced-motion:no-preference){
+  #theme-switch:not(.dragging) .orb{transition:transform .38s cubic-bezier(.22,1,.36,1),background-color .25s,box-shadow .3s}
+  .sky{transition:background-color .28s,box-shadow .28s}
+  .sky svg{transition:transform .36s,opacity .22s}
+  body,header,.panel,.option,.action,.letter,footer,.entry,.review,.bar,.stripes i{transition:background-color .24s,color .24s,border-color .24s}
+  .card{transition:background-color .24s,color .24s,border-color .24s}
+  p,small,.back,.topic,.num,.start,.art,.brand b,.brand svg,nav a,.good,.bad,.entry strong,.progress,.progress strong,.result{transition:color .24s}
 }
 @media(max-width:780px){
- .themes{margin-left:4px}
+ #theme-switch{margin-left:4px}
 }
 @media(max-width:710px){
  header .wrap{display:grid;grid-template-columns:1fr auto;gap:0 6px;padding-top:12px}
  header nav{grid-row:2;grid-column:1/-1;justify-content:center;gap:28px;margin-left:0}
  header nav a{padding:14px 0 11px;font-size:14px}
- .themes{margin:0}
- .themes span{height:38px}
+ #theme-switch{margin:0}
 }
 @media(max-width:385px){
  .brand{gap:5px;font-size:15px;letter-spacing:-.7px}
  .brand svg{width:25px;height:28px}
- .themes{gap:1px;padding:2px}
- .themes span{width:36px}
 }
 @media(max-width:340px){
  .brand{font-size:14px}
- .themes span{width:34px}
 }
 </style>
 </head>
@@ -182,20 +192,23 @@ header nav{margin-left:auto}
     <a href="#home"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="11" y="1" width="6" height="6" rx="1"/><rect x="1" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg>Тесты</a>
     <a href="#history"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3v5h5M2.5 8a8 8 0 1 1 .5 6M10 6v5l3 2"/></svg>Мои результаты</a>
   </nav>
-  <div class="themes" role="radiogroup" aria-label="Тема оформления">
-    <label title="Светлая тема">
-      <input type="radio" name="theme" value="light" aria-label="Светлая">
-      <span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>Светлая</span>
-    </label>
-    <label title="Тёмная тема">
-      <input type="radio" name="theme" value="dark" aria-label="Тёмная">
-      <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13A9.1 9.1 0 1 1 11 3a7.2 7.2 0 0 0 10 10Z"/></svg>Тёмная</span>
-    </label>
-    <label title="Системная тема">
-      <input type="radio" name="theme" value="system" aria-label="Системная">
-      <span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>Системная</span>
-    </label>
-  </div>
+  <button type="button" id="theme-switch" role="switch" aria-label="Тёмная тема" aria-checked="true">
+    <span class="sky" aria-hidden="true">
+      <svg class="stars" viewBox="0 0 84 40" fill="#ecf6ff">
+        <path d="M17 7q.5 5.5 5 6-4.5.5-5 6-.5-5.5-5-6 4.5-.5 5-6M32 20q.5 4 4 4.5-3.5.5-4 4.5-.5-4-4-4.5 3.5-.5 4-4.5"/>
+        <circle cx="13" cy="27" r="1.2"/><circle cx="36" cy="10" r="1.5"/><circle cx="24" cy="31" r=".9"/>
+      </svg>
+      <svg class="clouds" viewBox="0 0 84 40" fill="white">
+        <path opacity=".65" d="M43 40v-9a8 8 0 0 1 11-7 11 11 0 0 1 18-9 10 10 0 0 1 14 0v25Z"/>
+        <path d="M32 40a9 9 0 0 1 14-7 10 10 0 0 1 15-6 10 10 0 0 1 13-6 12 12 0 0 1 12-4v24Z"/>
+      </svg>
+      <span class="orb">
+        <svg viewBox="0 0 32 32" fill="#b5cae9">
+          <circle cx="10" cy="13" r="4.3"/><circle cx="21" cy="21" r="3.3"/><circle cx="21" cy="8" r="2.1"/>
+        </svg>
+      </span>
+    </span>
+  </button>
 </div></header>
 <main class="wrap" id="app"></main>
 <footer class="wrap row"><span>Cybersecurity Test</span><a class="back" href="#history">История попыток</a></footer>
@@ -295,20 +308,56 @@ const tests = [
   ]
 },
 ];
-const themes = document.querySelector('.themes');
-function syncThemeControl() {
-  themes.querySelector(`input[value="${themeMode}"]`).checked = true;
+const themeSwitch = document.getElementById('theme-switch');
+function syncThemeSwitch() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  themeSwitch.setAttribute('aria-checked', String(dark));
+  themeSwitch.title = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
 }
-syncThemeControl();
-themes.addEventListener('change', event => {
-  applyTheme(event.target.value);
-  try { localStorage.setItem(themeKey, themeMode); } catch { /* Use this tab only. */ }
-});
+function selectTheme(mode) {
+  applyTheme(mode);
+  syncThemeSwitch();
+  try { localStorage.setItem(themeKey, mode); } catch { /* Use this tab only. */ }
+}
+syncThemeSwitch();
 window.addEventListener('storage', event => {
   if (event.key === themeKey || event.key === null) {
     applyTheme(event.newValue);
-    syncThemeControl();
+    syncThemeSwitch();
   }
+});
+
+// A tap toggles the theme. A drag snaps the thumb to the nearest end.
+let drag = null;
+let skipClick = false;
+themeSwitch.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  skipClick = false;
+  drag = {id:event.pointerId, x:event.clientX, start:document.documentElement.dataset.theme === 'dark' ? 40 : 0};
+  themeSwitch.setPointerCapture(event.pointerId);
+});
+themeSwitch.addEventListener('pointermove', event => {
+  if (drag?.id !== event.pointerId) return;
+  const dx = event.clientX - drag.x;
+  if (!skipClick && Math.abs(dx) < 5) return;
+  skipClick = true;
+  themeSwitch.classList.add('dragging');
+  themeSwitch.style.setProperty('--drag', Math.max(0, Math.min(40, drag.start + dx)) + 'px');
+});
+function finishDrag(event) {
+  if (drag?.id !== event.pointerId) return;
+  if (skipClick && event.type === 'pointerup') {
+    selectTheme(drag.start + event.clientX - drag.x >= 20 ? 'dark' : 'light');
+  }
+  drag = null;
+  themeSwitch.classList.remove('dragging');
+  themeSwitch.style.removeProperty('--drag');
+}
+themeSwitch.addEventListener('pointerup', finishDrag);
+themeSwitch.addEventListener('lostpointercapture', finishDrag);
+themeSwitch.addEventListener('click', event => {
+  if (skipClick && event.detail) return;
+  selectTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 });
 
 const app = document.querySelector('#app');
