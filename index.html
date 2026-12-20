@@ -4,26 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Тесты по сетям · Cybersecurity Test</title>
+<script>
+// Apply the preference before the first paint, even on a direct quiz link.
+const themeKey = 'cybertest-theme';
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+let themeMode = 'system';
+function applyTheme(mode) {
+  themeMode = mode === 'dark' || mode === 'light' ? mode : 'system';
+  document.documentElement.dataset.theme = themeMode === 'system'
+    ? (systemDark.matches ? 'dark' : 'light') : themeMode;
+}
+try { applyTheme(localStorage.getItem(themeKey)); }
+catch { applyTheme('system'); }
+systemDark.addEventListener('change', () => {
+  if (themeMode === 'system') applyTheme('system');
+});
+</script>
 <style>
+:root{
+  color-scheme:dark;
+  --bg:#0b1019;--panel:#131c2a;--line:#28364b;--muted:#a4b4cb;
+  --blue:#8eb9ff;--green:#73e5bb;--red:#ff9da7;--ink:#f1f5ff;
+  --focus:#aacaff;--header:#0e1520;--logo:#82afff;--hover-ink:#ffffff;
+  --strong:#eaf1ff;--track:#29374a;--hover-card:#162234;--footer:#879ab5;
+  --rule:#202c3c;--button-line:#34455d;--button-bg:#192638;--letter:#101a29;
+  --button-hover:#20324c;--disabled:#c4cfe0;--correct-line:#3eac89;--correct-bg:#13312f;
+  --wrong-line:#d67380;--wrong-bg:#351f2c;--primary-text:#0a1830;--primary-bg:#92baff;
+  --primary-hover:#a9cbff;--score:#edf3ff;--selected:#203654;--selected-line:#35537c;
+  --basics:#84b6ff;--protocols:#71dfd3;--osi:#b59aff;--security:#ffb277;
+  --tile:#172337;--layer:#1e243e;--shield:#18202c;--gradient:#172437;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f7fc;--panel:#ffffff;--line:#d8e1ee;--muted:#4d6079;
+  --blue:#205ab4;--green:#086544;--red:#a4213b;--ink:#13223a;
+  --focus:#225abe;--header:#ffffff;--logo:#2966cc;--hover-ink:#0a162b;
+  --strong:#13223a;--track:#d6dfed;--hover-card:#f9fbff;--footer:#536782;
+  --rule:#d8e1ee;--button-line:#cbd7e6;--button-bg:#f7f9fd;--letter:#e6edf7;
+  --button-hover:#eaf2ff;--disabled:#465a76;--correct-line:#379673;--correct-bg:#e6f8ef;
+  --wrong-line:#d86175;--wrong-bg:#fff0f2;--primary-text:#ffffff;--primary-bg:#235cc2;
+  --primary-hover:#17499f;--score:#233854;--selected:#e5efff;--selected-line:#b8d3fa;
+  --basics:#245ec0;--protocols:#007166;--osi:#6740bf;--security:#994609;
+  --tile:#e3edfc;--layer:#e8dfff;--shield:#fff8ec;--gradient:#ffffff;
+}
+
 *{box-sizing:border-box}
-:root{color-scheme:dark;--bg:#0b1019;--panel:#131c2a;--line:#28364b;--muted:#a4b4cb;--blue:#8eb9ff;--green:#73e5bb;--red:#ff9da7}
-body{margin:0;color:#f1f5ff;background:var(--bg);font:16px/1.5 system-ui,sans-serif}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.5 system-ui,sans-serif}
 a,button{font:inherit;color:inherit;text-decoration:none}
 button{cursor:pointer}
-a:focus-visible,button:focus-visible{outline:3px solid #aacaff;outline-offset:4px}
-header{border-bottom:1px solid var(--line);background:#0e1520}
+a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+header{border-bottom:1px solid var(--line);background:var(--header)}
 .wrap{width:min(1080px,91%);margin:auto}
 header .wrap,.row,nav,.brand,nav a,.action,.back,.meta,.start,.summary{display:flex;align-items:center;gap:10px}
 header .wrap,.row{justify-content:space-between}
 header .wrap{min-height:74px}
 .brand{font-size:19px;font-weight:720;letter-spacing:-.6px}
 .brand b{color:var(--blue)}
-.brand svg{color:#82afff}
+.brand svg{color:var(--logo)}
 nav{gap:28px;align-self:stretch}
 nav a,.back{color:var(--muted);font-size:15px;font-weight:560}
 nav a{border-bottom:2px solid transparent;padding-top:2px}
 nav a[aria-current]{color:var(--blue);border-color:var(--blue)}
-nav a:hover,.back:hover{color:white}
+nav a:hover,.back:hover{color:var(--hover-ink)}
 main{padding:52px 0 44px}
 h1,h2,p{margin:0}
 h1{font-size:clamp(34px,4vw,48px);line-height:1.15;letter-spacing:-.045em}
@@ -32,14 +74,14 @@ p,.muted,small{color:var(--muted)}
 .intro{margin:12px 0 0}
 .summary{align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:32px}
 .progress{min-width:174px;font-size:14px;color:var(--muted);padding-bottom:4px}
-.progress strong{color:#eaf1ff}
+.progress strong{color:var(--strong)}
 .stripes{display:flex;gap:5px;margin-top:10px}
-.stripes i{height:5px;border-radius:4px;background:#29374a;flex:1}
+.stripes i{height:5px;border-radius:4px;background:var(--track);flex:1}
 .stripes i.done{background:var(--blue)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px}
 .card{position:relative;isolation:isolate;overflow:hidden;padding:28px;display:flex;flex-direction:column;min-height:247px;transition:border-color .2s,background .2s}
-.card:hover{border-color:var(--accent);background:#162234}
+.card:hover{border-color:var(--accent);background:var(--hover-card)}
 .art{position:absolute;right:0;top:50%;transform:translateY(-50%);width:38%;z-index:-1;color:var(--accent);background:radial-gradient(closest-side,color-mix(in srgb,currentColor 13%,transparent),transparent)}
 .meta{font-size:14px;line-height:20px;color:var(--muted);gap:12px}
 .num{order:-1;color:var(--accent);font-weight:700;letter-spacing:1.4px;font-size:12px}
@@ -49,37 +91,37 @@ p,.muted,small{color:var(--muted)}
 .start{margin-top:auto;color:var(--accent);font-size:15px;font-weight:650;gap:8px}
 .start svg{transition:transform .2s}
 .card:hover .start svg{transform:translateX(4px)}
-footer{color:#879ab5;font-size:13px;border-top:1px solid #202c3c;padding:18px 0 28px}
+footer{color:var(--footer);font-size:13px;border-top:1px solid var(--rule);padding:18px 0 28px}
 .narrow{max-width:780px;margin:auto}
 .panel{padding:clamp(18px,4vw,34px);margin-top:22px}
 .panel h2{margin:24px 0;font-size:clamp(21px,3vw,26px);line-height:1.35;overflow-wrap:anywhere}
 .panel h2:focus, h1:focus{outline:none}
 .topic{font-size:14px;text-align:right;color:var(--accent)}
-.bar{height:6px;border-radius:6px;margin:17px 0;background:#29374a;overflow:hidden}
+.bar{height:6px;border-radius:6px;margin:17px 0;background:var(--track);overflow:hidden}
 .bar div{background:var(--accent);height:100%}
 .options{display:grid;gap:10px}
-.option,.action{border:1px solid #34455d;border-radius:12px;background:#192638;padding:14px 17px;text-align:left}
+.option,.action{border:1px solid var(--button-line);border-radius:12px;background:var(--button-bg);padding:14px 17px;text-align:left}
 .option{display:flex;align-items:center;gap:14px;overflow-wrap:anywhere}
-.letter{display:grid;place-items:center;flex:none;width:30px;height:30px;font-weight:600;font-size:14px;color:var(--muted);background:#101a29;border-radius:8px}
-.option:not(:disabled):hover,.action:hover{border-color:var(--blue);background:#20324c}
-.option:disabled{cursor:default;opacity:1;color:#c4cfe0}
+.letter{display:grid;place-items:center;flex:none;width:30px;height:30px;font-weight:600;font-size:14px;color:var(--muted);background:var(--letter);border-radius:8px}
+.option:not(:disabled):hover,.action:hover{border-color:var(--blue);background:var(--button-hover)}
+.option:disabled{cursor:default;opacity:1;color:var(--disabled)}
 .good,.option.correct{color:var(--green)}
 .bad,.option.wrong{color:var(--red)}
-.option.correct{border-color:#3eac89;background:#13312f}
-.option.wrong{border-color:#d67380;background:#351f2c}
+.option.correct{border-color:var(--correct-line);background:var(--correct-bg)}
+.option.wrong{border-color:var(--wrong-line);background:var(--wrong-bg)}
 .correct .letter,.wrong .letter{background:transparent;color:inherit;font-size:19px}
 .feedback{margin-top:20px;scroll-margin:20px}
 .feedback p,.review p{margin:6px 0}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 0}
 .action{justify-content:center;line-height:1.3;font-weight:620;padding:13px 20px}
-.primary{color:#0a1830;background:#92baff;border-color:transparent}
-.primary:hover{background:#a9cbff}
+.primary{color:var(--primary-text);background:var(--primary-bg);border-color:transparent}
+.primary:hover{background:var(--primary-hover)}
 .review,.entry{border-top:1px solid var(--line);padding:20px 0;overflow-wrap:anywhere}
 .entry:first-child{border:0;padding-top:0}
 .review:last-child,.entry:last-child{padding-bottom:0}
 .entry strong{white-space:nowrap;color:var(--blue)}
 .result{margin:20px 0 8px;color:var(--accent)}
-.result+p{font-size:18px;color:#edf3ff}
+.result+p{font-size:18px;color:var(--score)}
 .panel h2:first-child{margin-top:0}
 @media(max-width:980px){
  .card{padding:22px}.card h2{font-size:22px;width:77%}.art{width:34%}.card p{width:70%}
@@ -90,13 +132,44 @@ footer{color:#879ab5;font-size:13px;border-top:1px solid #202c3c;padding:18px 0 
  .progress{margin-top:10px}.brand{font-size:17px}nav{gap:16px}
 }
 @media(max-width:580px){
- header .wrap{display:block;padding-top:15px}.brand{justify-content:center}nav{justify-content:center;gap:28px}nav a{padding:14px 0 11px;font-size:14px}
  .progress{width:100%}.card{padding:20px}.card p{font-size:14px;width:68%;margin-bottom:20px}
  .card h2{font-size:21px;width:73%}.meta,.topic,.back{font-size:13px}.back{white-space:nowrap}
  .option{padding:12px;gap:10px;font-size:15px}.action{width:100%}.entry{flex-wrap:wrap}
  footer.row{flex-wrap:wrap}.intro{font-size:15px}.panel{margin-top:16px}
 }
 @media(max-width:385px){.card h2{font-size:19px}.art{width:31%}.card{padding:16px}.card p{width:71%}.panel{padding:14px}}
+header nav{margin-left:auto}
+.themes{display:flex;gap:2px;border:1px solid var(--line);border-radius:13px;background:var(--bg);padding:3px;margin-left:20px}
+.themes label{position:relative}
+.themes input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.themes span{display:flex;align-items:center;justify-content:center;gap:7px;height:36px;border-radius:9px;color:var(--muted);font-size:13px;font-weight:600;padding:0 12px}
+.themes svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.themes input:hover + span{background:var(--panel);color:var(--ink)}
+.themes input:checked + span{color:var(--blue);background:var(--selected);box-shadow:0 1px 3px #001c4414,inset 0 0 0 1px var(--selected-line)}
+.themes input:focus-visible + span{outline:2px solid var(--focus);outline-offset:1px}
+@media(max-width:1020px){
+ .themes span{font-size:0;gap:0;width:41px;padding:0}
+}
+@media(max-width:780px){
+ .themes{margin-left:4px}
+}
+@media(max-width:710px){
+ header .wrap{display:grid;grid-template-columns:1fr auto;gap:0 6px;padding-top:12px}
+ header nav{grid-row:2;grid-column:1/-1;justify-content:center;gap:28px;margin-left:0}
+ header nav a{padding:14px 0 11px;font-size:14px}
+ .themes{margin:0}
+ .themes span{height:38px}
+}
+@media(max-width:385px){
+ .brand{gap:5px;font-size:15px;letter-spacing:-.7px}
+ .brand svg{width:25px;height:28px}
+ .themes{gap:1px;padding:2px}
+ .themes span{width:36px}
+}
+@media(max-width:340px){
+ .brand{font-size:14px}
+ .themes span{width:34px}
+}
 </style>
 </head>
 <body>
@@ -109,6 +182,20 @@ footer{color:#879ab5;font-size:13px;border-top:1px solid #202c3c;padding:18px 0 
     <a href="#home"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="11" y="1" width="6" height="6" rx="1"/><rect x="1" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg>Тесты</a>
     <a href="#history"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3v5h5M2.5 8a8 8 0 1 1 .5 6M10 6v5l3 2"/></svg>Мои результаты</a>
   </nav>
+  <div class="themes" role="radiogroup" aria-label="Тема оформления">
+    <label title="Светлая тема">
+      <input type="radio" name="theme" value="light" aria-label="Светлая">
+      <span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>Светлая</span>
+    </label>
+    <label title="Тёмная тема">
+      <input type="radio" name="theme" value="dark" aria-label="Тёмная">
+      <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13A9.1 9.1 0 1 1 11 3a7.2 7.2 0 0 0 10 10Z"/></svg>Тёмная</span>
+    </label>
+    <label title="Системная тема">
+      <input type="radio" name="theme" value="system" aria-label="Системная">
+      <span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>Системная</span>
+    </label>
+  </div>
 </div></header>
 <main class="wrap" id="app"></main>
 <footer class="wrap row"><span>Cybersecurity Test</span><a class="back" href="#history">История попыток</a></footer>
@@ -119,7 +206,7 @@ const tests = [
   "key": "basics",
   "title": "Основы сетей",
   "desc": "MAC и IP, маски подсетей, порты, маршрутизация и NAT",
-  "color": "#84b6ff",
+  "color": "var(--basics)",
   "questions": [
     ["Какой адрес связан с сетевым адаптером и обычно задаётся на заводе?", "MAC-адрес", "Внешний IP-адрес", "Адрес сети", "Широковещательный адрес", "У ноутбука могут быть два способа подключения к сети — по Wi-Fi и по кабелю. За каждый отвечает свой адаптер. У каждого из них обычно есть свой MAC-адрес, который задал производитель."],
     ["Какая запись соответствует формату MAC-адреса из урока?", "AA:1B:2C:3D:4E:5F", "192.168.1.10", "255.255.255.0", "AA:1B:2C:3D", "Посчитай группы, разделённые двоеточиями. В такой записи их должно быть шесть, по два знака в каждой. Помимо цифр от 0 до 9, здесь могут встречаться буквы от A до F."],
@@ -142,7 +229,7 @@ const tests = [
   "key": "protocols",
   "title": "Сетевые протоколы",
   "desc": "DHCP, DNS, TCP и UDP, HTTP, HTTPS и TLS",
-  "color": "#71dfd3",
+  "color": "var(--protocols)",
   "questions": [
     ["Что в компьютерной сети называют протоколом?", "Набор правил обмена данными между устройствами", "Адрес сервера, который хранит имена сайтов", "Отдельное сообщение от клиента к серверу", "Список подключённых к сети устройств", "Чтобы два устройства поняли друг друга, им нужно заранее «договориться», как будет выглядеть сообщение и как на него отвечать. Эти общие правила и называют протоколом."],
     ["Ноутбук подключился к Wi-Fi. Что он может автоматически получить от DHCP-сервера?", "IP-адрес, маску, шлюз и адреса DNS-серверов", "Доменное имя сайта и содержимое страницы", "Сертификат сайта и список алгоритмов TLS", "Номера последовательности TCP и подтверждение ACK", "DHCP избавляет тебя от ручной настройки сети. Ноутбук получает свой IP-адрес и маску, узнаёт, через какой роутер выходить в другие сети и у каких DNS-серверов спрашивать адреса сайтов."],
@@ -165,7 +252,7 @@ const tests = [
   "key": "osi",
   "title": "Модель OSI",
   "desc": "Семь уровней, единицы данных и инкапсуляция",
-  "color": "#b59aff",
+  "color": "var(--osi)",
   "questions": [
     ["Сколько уровней в модели OSI?", "7", "4", "5", "6", "Модель OSI делит передачу данных на семь уровней. Сверху, на седьмом уровне, браузер запрашивает страницу. Внизу, на первом, устройство передаёт биты по кабелю или по воздуху."],
     ["Как называется процесс, при котором данные при отправке проходят от прикладного уровня к физическому и превращаются в биты?", "Инкапсуляция", "Декапсуляция", "Маршрутизация", "Синхронизация", "Представь, что письмо кладут в конверт и подписывают адрес. Похожим образом при отправке к данным добавляют служебную информацию, например адрес получателя. Такая «упаковка» данных называется инкапсуляцией."],
@@ -188,7 +275,7 @@ const tests = [
   "key": "security",
   "title": "Базовая сетевая безопасность",
   "desc": "Правила iptables, доступ по SSH и настройка UFW",
-  "color": "#ffb277",
+  "color": "var(--security)",
   "questions": [
     ["Какую задачу выполняет межсетевой экран?", "Контролирует входящий и исходящий трафик по правилам", "Выделяет виртуальной машине оперативную память", "Меняет порт в конфигурации службы SSH", "Устанавливает веб-сервер для проверки соединения", "Межсетевой экран проверяет данные, которые приходят на сервер или уходят с него. Например, по заданным правилам он может пропустить запрос к сайту и заблокировать подключение к закрытому порту."],
     ["Какую цепочку iptables проверяют для входящего подключения к службе на самом сервере?", "INPUT", "OUTPUT", "FORWARD", "ACCEPT", "Главное здесь — кому предназначен пакет. Если ты подключаешься по SSH к самому серверу, пакет должен получить именно этот сервер. Поэтому его проверяют по правилам INPUT."],
@@ -208,6 +295,22 @@ const tests = [
   ]
 },
 ];
+const themes = document.querySelector('.themes');
+function syncThemeControl() {
+  themes.querySelector(`input[value="${themeMode}"]`).checked = true;
+}
+syncThemeControl();
+themes.addEventListener('change', event => {
+  applyTheme(event.target.value);
+  try { localStorage.setItem(themeKey, themeMode); } catch { /* Use this tab only. */ }
+});
+window.addEventListener('storage', event => {
+  if (event.key === themeKey || event.key === null) {
+    applyTheme(event.newValue);
+    syncThemeControl();
+  }
+});
+
 const app = document.querySelector('#app');
 const arrow = '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h15m-6-6 6 6-6 6"/></svg>';
 const back = '<a class="back" href="#home">← К тестам</a>';
@@ -229,7 +332,7 @@ function remember(result) {
 
 function illustration(key) {
   const tile = (x,y,k=1) => `<g transform="translate(${x} ${y}) scale(${k})">
-    <path d="M-33 0v12L0 30l33-18V0" fill="#172337"/><path d="M0 18v12l33-18V0" fill="currentColor" fill-opacity=".26"/>
+    <path d="M-33 0v12L0 30l33-18V0" fill="var(--tile)"/><path d="M0 18v12l33-18V0" fill="currentColor" fill-opacity=".26"/>
     <path d="M0-18 33 0 0 18-33 0Z" fill="url(#${key}Tint)"/>
     <path d="M-26 10l3 1.6m3 1.6 3 1.6m3 1.6 3 1.6" stroke-width="2.5"/></g>`;
   const dot = (x,y) => `<circle cx="${x}" cy="${y}" r="3" fill="currentColor"/>`;
@@ -244,18 +347,18 @@ function illustration(key) {
       <path d="M78 68h41l-7-7m7 7-7 7m9 15H80l7-7m-7 7 7 7" stroke-width="2.3"/>
       ${dot(97,28)}${dot(105,135)}`,
     osi: Array.from({length:7},(_,i)=>`<g transform="translate(100 ${113-i*11})">
-      <path d="M-53 0v5L0 32 53 5V0" fill="#1e243e"/><path d="M0-27 53 0 0 27-53 0Z" fill="url(#osiTint)"/>
+      <path d="M-53 0v5L0 32 53 5V0" fill="var(--layer)"/><path d="M0-27 53 0 0 27-53 0Z" fill="url(#osiTint)"/>
       <path d="M0 27v5l53-27V0" fill="currentColor" fill-opacity=".32"/></g>`).join('')+
       '<path d="M41 59 20 70v20m139 11 19-10V68M82 42l18-9 18 9-18 9Z"/>'+dot(20,90)+dot(178,68),
     security: `<path d="M58 62H34L22 50m120 12h24l12-12M58 86H23m119 0h35M70 111H47l-12 12m95-12h23l12 12"/>
       ${dot(22,50)}${dot(178,50)}${dot(23,86)}${dot(177,86)}${dot(35,123)}${dot(165,123)}
       <path d="m100 22 47 18v36q0 40-47 64-47-24-47-64V40Z" fill="url(#securityTint)" stroke-width="2"/>
-      <path d="m100 32 38 15v29q0 34-38 54-38-20-38-54V47Z" fill="#18202c" fill-opacity=".7"/>
+      <path d="m100 32 38 15v29q0 34-38 54-38-20-38-54V47Z" fill="var(--shield)" fill-opacity=".7"/>
       <g stroke-width="2.5"><rect x="81" y="71" width="38" height="30" rx="6" fill="url(#securityTint)"/><path d="M89 71V61a11 11 0 0 1 22 0v10m-11 13v7"/></g>${dot(100,84)}`
   };
   return `<svg class="art" aria-hidden="true" viewBox="0 0 200 164" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
     <defs>
-      <linearGradient id="${key}Tint" x2="1" y2="1"><stop stop-color="currentColor" stop-opacity=".55"/><stop offset="1" stop-color="#172437"/></linearGradient>
+      <linearGradient id="${key}Tint" x2="1" y2="1"><stop stop-color="currentColor" stop-opacity=".55"/><stop offset="1" stop-color="var(--gradient)"/></linearGradient>
       <pattern id="${key}Dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r=".8" fill="currentColor" stroke="none"/></pattern>
     </defs><rect width="200" height="164" fill="url(#${key}Dots)" opacity=".23" stroke="none"/>${diagrams[key]}</svg>`;
 }
